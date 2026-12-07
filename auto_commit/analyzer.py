@@ -2,8 +2,7 @@
 import re
 from git import Repo
 from git.objects import Blob
-import os
-from typing import List, Dict
+from typing import List, TypedDict
 
 CHANGE_PATTERNS = {
     "feat": [
@@ -40,6 +39,14 @@ CHANGE_PATTERNS = {
 }
 
 
+class SmartMessage(TypedDict):
+    type: str
+    scope: str
+    subject: str
+    body: str
+    files: List[str]
+
+
 def classify_diff(diff_text: str, file_paths: List[str]) -> str:
     text = diff_text.lower()
     for f in file_paths:
@@ -53,32 +60,19 @@ def classify_diff(diff_text: str, file_paths: List[str]) -> str:
     return "chore"
 
 
-def generate_smart_message(repo: Repo) -> Dict[str, str]:
-    diffs = set()
-    diff_samples = []
-
-    # Unstaged changes
-    for item in repo.index.diff(None):
-        path = item.a_path or item.b_path
-        if path:
-            diffs.add(path)
-        if item.diff:
-            diff_samples.append(item.diff.decode(errors="ignore"))
-
-    # Staged changes
+def generate_smart_message(repo: Repo) -> SmartMessage:
+    staged_files = set()
     staged_samples = []
     if repo.head.is_valid():
         for item in repo.index.diff("HEAD"):
-            path = item.a_path or item.b_path
-            if path:
-                diffs.add(path)
+            staged_files.update(path for path in (item.a_path, item.b_path) if path)
             if item.diff:
                 staged_samples.append(item.diff.decode(errors="ignore"))
     else:
-        # Initial commit: get staged files from index
+        # Initial commit: compare the index against the empty repository.
         staged_paths = set(path for (path, stage) in repo.index.entries if stage == 0)
         for path in staged_paths:
-            diffs.add(path)
+            staged_files.add(path)
             try:
                 entry = repo.index.entries[(path, 0)]
                 binsha = entry.binsha
@@ -88,30 +82,18 @@ def generate_smart_message(repo: Repo) -> Dict[str, str]:
             except Exception:
                 pass
 
-    # Untracked files
-    untracked = repo.untracked_files
-    untracked_samples = []
-    for u in untracked:
-        diffs.add(u)
-        full_path = os.path.join(repo.working_tree_dir, u)
-        try:
-            with open(full_path, "r", encoding="utf-8", errors="ignore") as f:
-                content = f.read()
-            untracked_samples.append(content)
-        except Exception:
-            pass
-
-    all_files = sorted(list(diffs))
+    all_files = sorted(staged_files)
 
     if not all_files:
         return {
             "type": "chore",
             "scope": "general",
             "subject": "No changes detected",
-            "body": "No files were modified or added.",
+            "body": "No staged files were modified or added.",
+            "files": [],
         }
 
-    sample_diff = "\n".join(diff_samples + staged_samples + untracked_samples)[:500]
+    sample_diff = "\n".join(staged_samples)[:500]
     commit_type = classify_diff(sample_diff, all_files)
 
     if len(all_files) == 1:
@@ -141,4 +123,5 @@ def generate_smart_message(repo: Repo) -> Dict[str, str]:
         "scope": scope,
         "subject": subject,
         "body": f"Files changed: {file_list}",
+        "files": all_files,
     }

@@ -4,7 +4,7 @@ from rich.console import Console
 from rich.panel import Panel
 from git import Repo, InvalidGitRepositoryError
 from .analyzer import generate_smart_message
-from ._version import __version__  # ← Import from _version.py
+from ._version import __version__
 
 console = Console()
 
@@ -27,10 +27,13 @@ def main(dry_run: bool, amend: bool):
 
     message = generate_smart_message(repo)
     if message["subject"] == "No changes detected":
-        console.print("[yellow]No changes to commit.[/yellow]")
+        console.print(
+            "[yellow]No staged changes to commit. Stage the files you want included.[/yellow]"
+        )
         return
 
     full_msg = f"{message['type']}({message['scope']}): {message['subject']}\n\n{message['body']}"
+    staged_tree = repo.index.write_tree().hexsha
 
     console.print(
         Panel(
@@ -39,28 +42,31 @@ def main(dry_run: bool, amend: bool):
             border_style="blue",
         )
     )
+    console.print("[bold]Files to commit:[/bold]")
+    for path in message["files"]:
+        console.print(f"  - {path}", markup=False)
 
     if dry_run:
         console.print("[green]Dry run complete.[/green]")
         return
 
-    if not click.confirm("Commit this message?", default=True):
+    if not click.confirm("Commit these staged files with this message?", default=True):
         console.print("[yellow]Commit aborted.[/yellow]")
         return
 
     try:
-        # Stage everything (including untracked)
-        repo.git.add(A=True)
+        if repo.index.write_tree().hexsha != staged_tree:
+            console.print(
+                "[yellow]Staged changes changed after preview; no commit was made.[/yellow]"
+            )
+            return
 
-        # ----> NEW: proper GitPython commit <----
         if amend:
-            # Amend the last commit (keeps the same author/date)
             repo.index.commit(full_msg, head=True, amend=True)
             action = "amended"
         else:
             repo.index.commit(full_msg)
             action = "committed"
-        # -----------------------------------------
 
         console.print(f"[bold green]Successfully {action}![/bold green]")
     except Exception as e:

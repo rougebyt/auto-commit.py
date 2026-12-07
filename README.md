@@ -29,7 +29,7 @@ $ auto-commit
 
 ### Via pip (Recommended)
 ```bash
-pip install auto-commit.py
+pip install auto-commit
 ```
 
 ### Via Poetry (For Dev)
@@ -51,13 +51,15 @@ poetry run auto-commit --dry-run > .git/COMMIT_EDITMSG
 
 ## Usage
 
-Make changes, stage them (`git add .`), then:
+Stage the changes you want included (`git add ...`), then:
 
 ```bash
 auto-commit          # Preview & commit
 auto-commit --dry-run # Just preview the message
 auto-commit --amend   # Amend the last commit
 ```
+
+Only staged changes are analyzed and committed. Unstaged modifications and untracked files are left untouched. The preview lists every staged path that will enter the commit.
 
 ### Example Output
 ```
@@ -69,17 +71,21 @@ auto-commit --amend   # Amend the last commit
 │                                                                          │
 │ Files changed: login.py, routes.py                                       │
 │                                                                          │
+│ Files to commit:                                                         │
+│   - login.py                                                             │
+│   - routes.py                                                            │
+│                                                                          │
 ╰──────────────────────────────────────────────────────────────────────────╯
 
-Commit this message? [y/N]: y
-Committed successfully!
+Commit these staged files with this message? [y/N]: y
+Successfully committed!
 ```
 
 ---
 
 ## How It Works
 
-1. **Detects changes** via `git diff --cached`
+1. **Detects staged changes** via the Git index (`git diff --cached`)
 2. **Analyzes diff** with regex patterns for types (`feat`, `fix`, etc.)
 3. **Generates message** in Conventional Commits format
 4. **Previews in Rich** panel & commits on confirmation

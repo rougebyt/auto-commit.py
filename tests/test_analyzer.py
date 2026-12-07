@@ -1,7 +1,6 @@
 # tests/test_analyzer.py
 from auto_commit.analyzer import classify_diff, generate_smart_message
 from git import Repo
-import os
 
 
 def test_classify_feat():
@@ -22,8 +21,8 @@ def test_classify_test():
     assert classify_diff(diff, files) == "test"
 
 
-def test_generate_message_no_duplicates(tmp_path):
-    os.chdir(tmp_path)
+def test_generate_message_no_duplicates(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
     repo = Repo.init(tmp_path)
 
     # Create files
