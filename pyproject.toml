@@ -23,6 +23,6 @@ auto-commit = "auto_commit.cli:main"
 
 [tool.poetry.group.dev.dependencies]
 pytest = "^8.0.0"
-black = "^24.0.0"
+black = "^25.11.0"
 ruff = "^0.6.0"
 
