@@ -15,7 +15,7 @@ keywords = ["git", "automation", "cli", "ai-commit"]
 [tool.poetry.dependencies]
 python = "^3.9"
 GitPython = "^3.1.0"
-rich = "^13.0.0"
+rich = "^15.0.0"
 click = "^8.1.0"
 
 [tool.poetry.scripts]
