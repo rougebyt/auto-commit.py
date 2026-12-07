@@ -1,4 +1,4 @@
-# auto-commit.py [![PyPI](https://img.shields.io/pypi/v/auto-commit.svg)](https://pypi.org/project/auto-commit/) [![License](https://img.shields.io/github/license/rougebyt/auto-commit.py.svg)](https://github.com/rougebyt/auto-commit.py/blob/main/LICENSE)
+# auto-commit.py [![License](https://img.shields.io/github/license/rougebyt/auto-commit.py.svg)](https://github.com/rougebyt/auto-commit.py/blob/main/LICENSE)
 
 > **Smart git commits** — auto-detects changes and generates **semantic, conventional commit messages** using `GitPython` + `Rich`.
 
@@ -27,15 +27,21 @@ $ auto-commit
 
 ## Install
 
-### Via pip (Recommended)
-```bash
-pip install auto-commit
-```
+### Install from source
 
-### Via Poetry (For Dev)
+This project is not published on PyPI yet. The PyPI package named `auto-commit` is a different project.
+
 ```bash
 git clone https://github.com/rougebyt/auto-commit.py
 cd auto-commit.py
+python -m venv .venv
+. .venv/bin/activate
+python -m pip install .
+auto-commit --help
+```
+
+### Development with Poetry
+```bash
 poetry install
 poetry run auto-commit --help
 ```
@@ -102,7 +108,6 @@ poetry run ruff check . # Lint
 poetry run black .      # Format
 poetry run pytest       # Test
 poetry build            # Build package
-poetry publish          # Publish to PyPI (w/ token)
 ```
 
 ### Benchmarks
@@ -130,5 +135,4 @@ MIT © [Moibon Dereje](https://github.com/rougebyt)
 ---
 
 ⭐ **Star this repo** if it saves you time on commits!  
-📦 **Publish to PyPI** after testing: `poetry publish --build`
 
